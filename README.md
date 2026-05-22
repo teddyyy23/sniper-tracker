@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # ⚡ SNIPER // TRACKER
 
 > Memecoin PNL Intelligence Dashboard — real-time tracking of Telegram alpha channels.
@@ -75,3 +76,6 @@ sniper-tracker/
 ## License
 
 MIT
+=======
+# sniper-tracker
+>>>>>>> 0a6df20fb1d093507dec52a81814b61bda306611
