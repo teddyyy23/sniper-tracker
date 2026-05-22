@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SNIPER // TRACKER</title>
+    
+    <link rel="icon" href="/snt-favicon.png" type="image/png">
+    <link rel="apple-touch-icon" href="/snt-favicon.png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#020408">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="SNIPER TRACKER">
+
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --bg-deep: #020408; --bg-panel: #070d14; --bg-card: #0a1520; --border-dim: #0d2235; --accent-cyan: #00ffe7; --accent-green: #39ff14; --accent-red: #ff2d55; --accent-yellow: #ffcc00; --accent-orange: #ff6b35; --accent-purple: #bf5af2; --text-primary: #d4eaf7; --text-muted: #3d6070; --text-dim: #1a3545; --grid-line: rgba(0, 255, 231, 0.04); }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Rajdhani', sans-serif; background-color: var(--bg-deep); color: var(--text-primary); min-height: 100vh; overflow-x: hidden; }
+        body::before { content: ''; position: fixed; inset: 0; background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px); background-size: 40px 40px; pointer-events: none; z-index: 0; }
+        body::after { content: ''; position: fixed; inset: 0; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.06) 2px, rgba(0,0,0,0.06) 4px); pointer-events: none; z-index: 0; }
+        .wrapper { position: relative; z-index: 1; padding: 20px 20px 40px; max-width: 1800px; margin: 0 auto; }
+        header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid var(--border-dim); margin-bottom: 16px; position: relative; flex-wrap: wrap; gap: 10px; }
+        header::after { content: ''; position: absolute; bottom: -1px; left: 0; width: 180px; height: 1px; background: linear-gradient(90deg, var(--accent-cyan), transparent); }
+        .logo-block { display: flex; align-items: center; gap: 11px; }
+        .logo-icon { width: 38px; height: 38px; border: 1.5px solid var(--accent-cyan); display: flex; align-items: center; justify-content: center; font-size: 17px; clip-path: polygon(10px 0%, 100% 0%, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0% 100%, 0% 10px); background: rgba(0,255,231,0.05); animation: iconPulse 3s ease-in-out infinite; flex-shrink: 0; }
+        @keyframes iconPulse { 0%, 100% { box-shadow: 0 0 8px rgba(0,255,231,0.3); } 50% { box-shadow: 0 0 20px rgba(0,255,231,0.7), inset 0 0 10px rgba(0,255,231,0.1); } }
+        .logo-text { font-family: 'Orbitron', monospace; font-size: 17px; font-weight: 900; letter-spacing: 3px; color: #fff; text-shadow: 0 0 20px rgba(0,255,231,0.5); line-height: 1; }
+        .logo-text span { color: var(--accent-cyan); }
+        .logo-sub { font-family: 'Share Tech Mono', monospace; font-size: 9px; color: var(--text-muted); letter-spacing: 1.5px; margin-top: 3px; }
+        .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .stat-pill { display: flex; align-items: center; gap: 5px; padding: 5px 11px; border: 1px solid var(--border-dim); background: var(--bg-panel); clip-path: polygon(7px 0%, 100% 0%, calc(100% - 7px) 100%, 0% 100%); font-family: 'Share Tech Mono', monospace; font-size: 11px; }
+        .stat-pill .label { color: var(--text-muted); letter-spacing: 1px; }
+        .stat-pill .value { color: var(--accent-cyan); font-weight: bold; }
+        .live-indicator { display: flex; align-items: center; gap: 6px; font-family: 'Orbitron', monospace; font-size: 9px; letter-spacing: 2px; color: var(--accent-red); }
+        .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-red); box-shadow: 0 0 8px var(--accent-red); animation: blink 1.2s ease-in-out infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.3; transform: scale(0.7); } }
+        .section-label { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--text-muted); letter-spacing: 3px; margin-bottom: 12px; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .cyber-select { background: rgba(0, 255, 231, 0.05); color: var(--accent-cyan); border: 1px solid var(--border-dim); padding: 5px 10px; font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: 1px; outline: none; cursor: pointer; text-transform: uppercase; transition: all 0.3s; }
+        .cyber-select:hover { border-color: var(--accent-cyan); box-shadow: 0 0 8px rgba(0,255,231,0.2); }
+        .cyber-select option { background: var(--bg-panel); color: #fff; }
+        .mobile-only { display: none; }
+        @media (max-width: 768px) { .mobile-only { display: inline-block; } }
+        .badge-live { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; background: rgba(255,45,85,0.12); border: 1px solid rgba(255,45,85,0.4); color: var(--accent-red); font-family: 'Orbitron', monospace; font-size: 8px; letter-spacing: 2px; clip-path: polygon(5px 0%, 100% 0%, calc(100% - 5px) 100%, 0% 100%); }
+        .badge-live::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--accent-red); box-shadow: 0 0 5px var(--accent-red); animation: blink 1.2s ease-in-out infinite; }
+        .badge-done { display: inline-flex; align-items: center; padding: 3px 9px; background: rgba(255,255,255,0.04); border: 1px solid var(--border-dim); color: var(--text-muted); font-family: 'Orbitron', monospace; font-size: 8px; letter-spacing: 2px; clip-path: polygon(5px 0%, 100% 0%, calc(100% - 5px) 100%, 0% 100%); }
+        footer { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border-dim); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+        .footer-left, #last-update { font-family: 'Share Tech Mono', monospace; font-size: 9px; color: var(--accent-cyan); letter-spacing: 1.5px; }
+        .empty-state { padding: 60px 20px; text-align: center; }
+        .empty-state .big-icon { font-size: 40px; margin-bottom: 14px; opacity: 0.25; }
+        .empty-state p { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--text-muted); letter-spacing: 2px; animation: textFlicker 4s ease-in-out infinite; }
+        @keyframes textFlicker { 0%, 95%, 100% { opacity: 1; } 96% { opacity: 0.4; } 97% { opacity: 1; } 98% { opacity: 0.2; } 99% { opacity: 1; } }
+        .desktop-view { display: none; }
+        .table-outer { border: 1px solid var(--border-dim); background: var(--bg-panel); overflow: hidden; position: relative; }
+        .table-outer::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent); opacity: 0.6; }
+        .corner-tl, .corner-br { position: absolute; width: 12px; height: 12px; border-color: var(--accent-cyan); border-style: solid; opacity: 0.5; }
+        .corner-tl { top: 0; left: 0; border-width: 1px 0 0 1px; }
+        .corner-br { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
+        .table-scroll { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 1100px; }
+        thead tr { background: rgba(0,255,231,0.03); border-bottom: 1px solid var(--border-dim); }
+        th { padding: 12px 16px; font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 2px; color: var(--text-muted); text-align: left; white-space: nowrap; font-weight: normal; }
+        th:first-child, td:first-child { padding-left: 20px; }
+        th.vol-group { border-left: 1px solid var(--border-dim); }
+        td.vol-group { border-left: 1px solid rgba(13,34,53,0.8); }
+        tbody tr { border-bottom: 1px solid rgba(13,34,53,0.8); transition: background 0.2s; }
+        tbody tr:hover { background: rgba(0,255,231,0.03); }
+        tbody tr.row-live { animation: rowPulse 4s ease-in-out infinite; }
+        @keyframes rowPulse { 0%, 100% { background: transparent; } 50% { background: rgba(0,255,231,0.015); } }
+        td { padding: 13px 16px; font-size: 14px; white-space: nowrap; vertical-align: middle; }
+        .cell-channel { font-weight: 700; font-size: 15px; color: #fff; }
+        .cell-time-date { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--text-muted); display: block; }
+        .cell-time-clock { font-family: 'Share Tech Mono', monospace; font-size: 12px; color: var(--accent-purple); display: block; }
+        .cell-ca { font-family: 'Share Tech Mono', monospace; font-size: 12px; color: var(--accent-cyan); cursor: pointer; }
+        .cell-ca:hover { text-decoration: underline; text-underline-offset: 3px; }
+        .cell-timer { font-family: 'Orbitron', monospace; font-size: 12px; color: var(--accent-yellow); letter-spacing: 1px; }
+        .cell-mcap { font-family: 'Share Tech Mono', monospace; font-size: 13px; color: var(--accent-green); }
+        .vol-cell { line-height: 1.3; }
+        @keyframes rowIn { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
+        .row-new { animation: rowIn 0.4s ease forwards; }
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: var(--bg-deep); }
+        ::-webkit-scrollbar-thumb { background: var(--border-dim); border-radius: 2px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-cyan); }
+        .mobile-view { display: block; }
+        #mobile-feed { display: flex; flex-direction: column; gap: 10px; }
+        .m-card { border: 1px solid var(--border-dim); background: var(--bg-panel); position: relative; overflow: hidden; animation: cardIn 0.4s ease forwards; }
+        @keyframes cardIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .m-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, var(--accent-cyan), transparent); opacity: 0.4; }
+        .m-card.is-live::before { opacity: 1; animation: topGlow 2s ease-in-out infinite; }
+        @keyframes topGlow { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+        .m-card-header { display: flex; align-items: center; justify-content: space-between; padding: 11px 13px 9px; border-bottom: 1px solid var(--border-dim); cursor: pointer; transition: background 0.2s; }
+        .m-card-header:hover { background: rgba(0, 255, 231, 0.05); }
+        .m-channel { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 16px; color: #fff; line-height: 1; }
+        .m-ca { font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--accent-cyan); margin-top: 3px; }
+        .m-meta { display: flex; align-items: center; gap: 0; padding: 0; border-bottom: 1px solid rgba(13,34,53,0.8); background: rgba(0,0,0,0.18); overflow: hidden; }
+        .m-meta-item { display: flex; align-items: center; gap: 5px; padding: 7px 13px; font-family: 'Share Tech Mono', monospace; font-size: 10px; flex: 1; flex-direction: column; align-items: flex-start; }
+        .m-meta-item + .m-meta-item { border-left: 1px solid rgba(13,34,53,0.9); }
+        .m-meta-label { color: var(--text-muted); letter-spacing: 1px; margin-bottom: 2px;}
+        .m-meta-value { color: var(--text-primary); }
+        .m-meta-value.purple { color: var(--accent-purple); }
+        .m-meta-value.yellow { color: var(--accent-yellow); font-family: 'Orbitron', monospace; font-size: 11px; }
+        .m-vol-grid { grid-template-columns: repeat(4, 1fr); }
+        .m-vol-item { padding: 9px 10px 9px 12px; border-right: 1px solid rgba(13,34,53,0.8); border-bottom: 1px solid rgba(13,34,53,0.8); }
+        .m-vol-item:nth-child(4n) { border-right: none; }
+        .m-vol-item:nth-last-child(-n+4) { border-bottom: none; }
+        .m-vol-item.is-total { background: rgba(0,255,231,0.03); }
+        .m-vol-label { font-family: 'Share Tech Mono', monospace; font-size: 9px; color: var(--text-muted); letter-spacing: 1.5px; margin-bottom: 4px; }
+        .m-empty { padding: 50px 20px; text-align: center; }
+        .m-empty .big-icon { font-size: 36px; margin-bottom: 12px; opacity: 0.2; }
+        .m-empty p { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--text-muted); letter-spacing: 2px; line-height: 1.9; animation: textFlicker 4s ease-in-out infinite; }
+        
+        /* ðŸ”¥ TAMBAHAN BARU: CSS UNTUK POPUP INSTALL APP */
+        .install-modal {
+            position: fixed; bottom: -150%; left: 0; right: 0;
+            background: rgba(7, 13, 20, 0.95); backdrop-filter: blur(10px);
+            border-top: 1px solid var(--accent-cyan);
+            padding: 20px 25px 25px; z-index: 9999;
+            box-shadow: 0 -5px 30px rgba(0, 255, 231, 0.15);
+            transition: bottom 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex; flex-direction: column; gap: 15px;
+            border-top-left-radius: 15px; border-top-right-radius: 15px;
+        }
+        .install-modal.show { bottom: 0; }
+        .install-header { display: flex; justify-content: space-between; align-items: center; }
+        .install-title { font-family: 'Orbitron', monospace; font-size: 15px; color: #fff; display: flex; align-items: center; gap: 8px; }
+        .install-close { background: none; border: none; color: var(--text-muted); font-size: 26px; cursor: pointer; line-height: 1; }
+        .install-body { font-size: 14px; color: var(--text-primary); line-height: 1.5; font-weight: 600; }
+        .install-btn {
+            background: rgba(0, 255, 231, 0.1); color: var(--accent-cyan);
+            border: 1px solid var(--accent-cyan); padding: 12px;
+            font-family: 'Share Tech Mono', monospace; font-size: 16px;
+            text-align: center; cursor: pointer; text-transform: uppercase;
+            border-radius: 5px; transition: all 0.2s;
+        }
+        .install-btn:hover { background: var(--accent-cyan); color: #000; box-shadow: 0 0 15px rgba(0,255,231,0.4); }
+        .ios-instruction { display: none; background: rgba(255, 255, 255, 0.05); padding: 12px; border-radius: 5px; font-size: 13px; border: 1px solid rgba(255,255,255,0.1); }
+        .ios-icon { font-size: 18px; vertical-align: middle; margin: 0 4px; }
+
+        @media (min-width: 768px) { .wrapper { padding: 24px 28px 40px; } .logo-text { font-size: 22px; letter-spacing: 4px; } .logo-sub { font-size: 11px; } header::after { width: 260px; } .desktop-view { display: block; } .mobile-view { display: none; } .install-modal { display: none !important; } }
+        @media (max-width: 380px) { .m-vol-grid { grid-template-columns: repeat(2, 1fr); } .m-vol-item:nth-child(4n) { border-right: 1px solid rgba(13,34,53,0.8); } .m-vol-item:nth-child(2n) { border-right: none; } .m-vol-item:nth-last-child(-n+4) { border-bottom: 1px solid rgba(13,34,53,0.8); } .m-vol-item:nth-last-child(-n+2) { border-bottom: none; } }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+
+    <header>
+        <div class="logo-block">
+            <div class="logo-icon">⚡</div>
+            <div>
+                <div class="logo-text">SNIPER<span>//</span>TRACKER</div>
+                <div class="logo-sub">MEMECOIN PNL INTELLIGENCE</div>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="stat-pill">
+                <span class="label">MONTHLY</span>
+                <span class="value" id="monthly-count" style="color:var(--accent-purple);">0</span>
+            </div>
+            
+            <div class="stat-pill">
+                <span class="label">ACTIVE</span>
+                <span class="value" id="active-count">0</span>
+            </div>
+            <div class="live-indicator">
+                <div class="live-dot"></div>
+                LIVE
+            </div>
+        </div>
+    </header>
+
+    <div class="section-label">
+        <span>LIST TRACKING CHANNEL</span>
+        <div style="flex: 1; height: 1px; background: var(--border-dim);"></div>
+        <button id="toggle-all-btn" class="cyber-select mobile-only" style="margin-right: 8px; font-weight: bold;" onclick="toggleAllCards()">EXPAND ALL</button>
+        <select id="channel-filter" class="cyber-select">
+            <option value="ALL">ALL CHANNELS</option>
+        </select>
+    </div>
+
+    <div class="desktop-view">
+        <div class="table-outer" style="position:relative;">
+            <div class="corner-tl"></div>
+            <div class="corner-br"></div>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>CHANNEL</th><th>POST TIME</th><th>MCAP</th><th>CA</th>
+                            <th>STATUS</th><th>TIMER</th>
+                            <th class="vol-group">10s</th><th>30s</th><th>1m</th>
+                            <th>2m</th><th>3m</th><th>4m</th><th>5m</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tracker-body">
+                        <tr>
+                            <td colspan="13">
+                                <div class="empty-state">
+                                    <div class="big-icon">📡</div>
+                                    <p>AWAITING SIGNAL // MONITORING TELEGRAM CHANNELS</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="mobile-view">
+        <div id="mobile-feed">
+            <div class="m-empty">
+                <div class="big-icon">📡</div>
+                <p>AWAITING SIGNAL<br>MONITORING TELEGRAM CHANNELS</p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-left">MADE BY TEDDYBOY</div>
+        <div id="last-update">UPDATE: ⏱</div>
+    </footer>
+</div>
+
+<div id="install-modal" class="install-modal">
+    <div class="install-header">
+        <div class="install-title">📱 INSTALL APP</div>
+        <button class="install-close" onclick="closeInstallModal()">&times;</button>
+    </div>
+    <div class="install-body">
+        Tambahkan SNIPER // TRACKER ke Home Screen Anda untuk akses instan dan tampilan Full Screen.
+    </div>
+    <button id="install-btn" class="install-btn" style="display: none;">INSTALL SEKARANG</button>
+    <div id="ios-instruction" class="ios-instruction">
+        Untuk pengguna iOS:<br><br>1. Tekan ikon <span class="ios-icon">📱</span> (Share) di menu bawah.<br>2. Gulir ke bawah lalu pilih <strong>"Add to Home Screen"</strong> <span class="ios-icon">ï¼‹</span>.
+    </div>
+</div>
+
+<script>
+let mobileExpandAll = false;
+
+    function toggleAllCards() {
+        mobileExpandAll = !mobileExpandAll;
+        const btn = document.getElementById('toggle-all-btn');
+        if (btn) btn.textContent = mobileExpandAll ? 'COLLAPSE ALL' : 'EXPAND ALL';
+        
+        const cards = document.querySelectorAll('.m-card');
+        cards.forEach(card => {
+            card.setAttribute('data-expanded', mobileExpandAll);
+            const grid = card.querySelector('.m-vol-grid');
+            const icon = card.querySelector('.toggle-icon');
+            if (grid) grid.style.display = mobileExpandAll ? 'grid' : 'none';
+            if (icon) icon.textContent = mobileExpandAll ? '▲' : '▼';
+        });
+    }
+
+    function toggleCard(ca) {
+        const card = document.querySelector(`.m-card[data-ca="${ca}"]`);
+        if (!card) return;
+        
+        const isExpanded = card.getAttribute('data-expanded') === 'true';
+        const newState = !isExpanded; 
+        card.setAttribute('data-expanded', newState);
+        
+        const grid = card.querySelector('.m-vol-grid');
+        const icon = card.querySelector('.toggle-icon');
+        if (grid) grid.style.display = newState ? 'grid' : 'none';
+        if (icon) icon.textContent = newState ? '▲' : '▼';
+    }
+
+    function formatMcap(value) {
+        if (!value || value === 0) return '$0';
+        if (value >= 1000000) return '$' + (value / 1000000).toFixed(2) + 'M';
+        if (value >= 1000) return '$' + (value / 1000).toFixed(2) + 'K';
+        return '$' + value.toFixed(2);
+    }
+
+    function formatPostTime(timestamp) {
+        const dateObj = new Date(timestamp);
+        const datePart = dateObj.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+        const timePart = dateObj.toLocaleTimeString('id-ID', { hour12: false });
+        return { date: datePart, time: timePart };
+    }
+
+    function buildPnlCell(pnlValue) {
+        if (pnlValue === 0 || pnlValue === null) {
+            return `<div class="vol-cell"><span style="color:var(--text-muted)">0.00%</span></div>`;
+        }
+        const isProfit = pnlValue > 0;
+        const color = isProfit ? 'var(--accent-green)' : 'var(--accent-red)';
+        const sign = isProfit ? '+' : '';
+        const shadow = isProfit ? 'text-shadow: 0 0 8px rgba(57,255,20,0.4);' : '';
+        return `<div class="vol-cell">
+            <span style="color:${color}; font-weight:bold; font-size:14px; ${shadow}">${sign}${pnlValue.toFixed(2)}%</span>
+        </div>`;
+    }
+
+    function buildMPnlItem(label, pnlValue) {
+        if (pnlValue === 0 || pnlValue === null) {
+            return `<div class="m-vol-item">
+                <div class="m-vol-label">${label}</div>
+                <span class="m-vol-amount" style="color:var(--text-muted)">0.00%</span>
+            </div>`;
+        }
+        const isProfit = pnlValue > 0;
+        const color = isProfit ? 'var(--accent-green)' : 'var(--accent-red)';
+        const sign = isProfit ? '+' : '';
+        const shadow = isProfit ? 'text-shadow: 0 0 8px rgba(57,255,20,0.4);' : '';
+        return `<div class="m-vol-item">
+            <div class="m-vol-label">${label}</div>
+            <span class="m-vol-amount" style="color:${color}; ${shadow}">${sign}${pnlValue.toFixed(2)}%</span>
+        </div>`;
+    }
+
+    async function fetchLiveStatus() {
+        try {
+            const res = await fetch('https://api.CHANGE-TO-YOUR-DOMAIN.com/api/status', { cache: 'no-store' });
+            const data = await res.json();
+            const now = Date.now();
+            
+            // 🔥 KALKULASI MONTHLY TOTAL (Tetap menghitung semua data di bulan berjalan, termasuk yang di-hidden)
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            const monthlyCoins = Object.values(data).filter(info => {
+                const postDate = new Date(info.postTime);
+                return postDate.getMonth() === currentMonth && postDate.getFullYear() === currentYear;
+            }).length;
+
+            document.getElementById('monthly-count').textContent = monthlyCoins;
+
+            // 🔥 FILTER DATA: Buang koin yang berlabel isHidden dari layar (Efek dari command /clear)
+            let caList = Object.keys(data).filter(ca => !data[ca].isHidden).sort((a, b) => {
+                const aLive = data[a].isMonitoring;
+                const bLive = data[b].isMonitoring;
+                if (aLive && !bLive) return -1;
+                if (!aLive && bLive) return 1;
+                return data[b].postTime - data[a].postTime;
+            });
+
+            // Update dropdown filter
+            const filterSelect = document.getElementById('channel-filter');
+            const currentFilter = filterSelect.value;
+            const uniqueChannels = new Set(caList.map(ca => data[ca].channel));
+            
+            uniqueChannels.forEach(channel => {
+                if (!Array.from(filterSelect.options).some(opt => opt.value === channel)) {
+                    const opt = document.createElement('option');
+                    opt.value = channel;
+                    opt.textContent = channel;
+                    filterSelect.appendChild(opt);
+                }
+            });
+
+            if (currentFilter !== 'ALL') {
+                caList = caList.filter(ca => data[ca].channel === currentFilter);
+            }
+
+            // Hitung Active Count HANYA dari koin yang terlihat di layar
+            document.getElementById('active-count').textContent = caList.filter(ca => data[ca].isMonitoring).length;
+
+            /* ─── DESKTOP ─── */
+            const tbody = document.getElementById('tracker-body');
+
+            if (caList.length === 0) {
+                let emptyMsg = currentFilter === 'ALL' ? 'AWAITING SIGNAL // MONITORING TELEGRAM CHANNELS' : `TIDAK ADA DATA UNTUK CHANNEL: ${currentFilter}`;
+                tbody.innerHTML = `<tr><td colspan="13"><div class="empty-state"><div class="big-icon">📡</div><p>${emptyMsg}</p></div></td></tr>`;
+            } else {
+                const placeholder = tbody.querySelector('tr:not([data-ca])');
+                if (placeholder) placeholder.remove();
+
+                // Hapus koin lama yang sudah di-hidden dari tabel
+                const currentSet = new Set(caList);
+                tbody.querySelectorAll('tr[data-ca]').forEach(r => { if (!currentSet.has(r.dataset.ca)) r.remove(); });
+
+                let dIndex = 0;
+                for (const ca of caList) {
+                    const info = data[ca];
+                    const sec = Math.floor((now - info.startTime) / 1000);
+                    const shortCA = `${ca.substring(0,6)}…${ca.substring(ca.length-4)}`;
+                    
+                    const formattedTime = formatPostTime(info.postTime);
+                    const postTimeHtml = `
+                        <span class="cell-time-date">${formattedTime.date}</span>
+                        <span class="cell-time-clock">${formattedTime.time}</span>
+                    `;
+
+                    const badge = info.isMonitoring ? `<span class="badge-live">LIVE</span>` : `<span class="badge-done">DONE</span>`;
+                    const timer = info.isMonitoring ? `<span class="cell-timer">${sec}s</span>` : `<span class="cell-timer" style="color:var(--text-muted)">—</span>`;
+                    const mcapFormatted = formatMcap(info.mcap);
+
+                    const rowHtml = `
+                        <td><span class="cell-channel">${info.channel}</span></td>
+                        <td>${postTimeHtml}</td>
+                        <td><span class="cell-mcap">${mcapFormatted}</span></td>
+                        <td><span class="cell-ca" title="${ca}">${shortCA}</span></td>
+                        <td>${badge}</td><td>${timer}</td>
+                        <td class="vol-group">${buildPnlCell(info.pnl.pnl_10s)}</td>
+                        <td>${buildPnlCell(info.pnl.pnl_30s)}</td>
+                        <td>${buildPnlCell(info.pnl.pnl_1m)}</td>
+                        <td>${buildPnlCell(info.pnl.pnl_2m)}</td>
+                        <td>${buildPnlCell(info.pnl.pnl_3m)}</td>
+                        <td>${buildPnlCell(info.pnl.pnl_4m)}</td>
+                        <td>${buildPnlCell(info.pnl.pnl_5m)}</td>
+                    `;
+
+                    let existing = tbody.querySelector(`tr[data-ca="${ca}"]`);
+                    if (existing) {
+                        existing.className = info.isMonitoring ? 'row-live' : '';
+                        existing.innerHTML = rowHtml;
+                    } else {
+                        existing = document.createElement('tr');
+                        existing.setAttribute('data-ca', ca);
+                        existing.className = (info.isMonitoring ? 'row-live ' : '') + 'row-new';
+                        existing.innerHTML = rowHtml;
+                        tbody.appendChild(existing);
+                    }
+                    
+                    if (tbody.children[dIndex] !== existing) {
+                        tbody.insertBefore(existing, tbody.children[dIndex]);
+                    }
+                    dIndex++;
+                }
+            }
+
+            /* ─── MOBILE ─── */
+            const feed = document.getElementById('mobile-feed');
+            if (caList.length === 0) {
+                let emptyMsg = currentFilter === 'ALL' ? 'AWAITING SIGNAL<br>MONITORING TELEGRAM CHANNELS' : `TIDAK ADA DATA UNTUK<br>${currentFilter}`;
+                feed.innerHTML = `<div class="m-empty"><div class="big-icon">📡</div><p>${emptyMsg}</p></div>`;
+            } else {
+                const currentSet = new Set(caList);
+                feed.querySelectorAll('.m-card[data-ca]').forEach(c => { if (!currentSet.has(c.dataset.ca)) c.remove(); });
+                const placeholder = feed.querySelector('.m-empty');
+                if (placeholder) placeholder.remove();
+
+                let mIndex = 0;
+                for (const ca of caList) {
+                    const info = data[ca];
+                    const sec = Math.floor((now - info.startTime) / 1000);
+                    const shortCA = `${ca.substring(0,6)}…${ca.substring(ca.length-4)}`;
+                    
+                    const formattedTime = formatPostTime(info.postTime);
+                    const postTimeHtmlMobile = `
+                        <span class="m-meta-value" style="color:var(--text-muted); display:block; font-size: 10px; margin-bottom: 2px;">${formattedTime.date}</span>
+                        <span class="m-meta-value purple" style="display:block; font-size: 12px;">${formattedTime.time}</span>
+                    `;
+
+                    const badge = info.isMonitoring ? `<span class="badge-live">LIVE</span>` : `<span class="badge-done">DONE</span>`;
+                    const mcapFormatted = formatMcap(info.mcap);
+
+                    let existing = feed.querySelector(`.m-card[data-ca="${ca}"]`);
+                    const isExpanded = existing ? existing.getAttribute('data-expanded') === 'true' : mobileExpandAll;
+                    
+                    const gridStyle = isExpanded ? 'display: grid;' : 'display: none;';
+                    const chevron = isExpanded ? '▲' : '▼';
+
+                    const cardInner = `
+                        <div class="m-card-header" onclick="toggleCard('${ca}')">
+                            <div>
+                                <div class="m-channel">${info.channel}</div>
+                                <div class="m-ca">${shortCA}</div>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                ${badge}
+                                <div class="toggle-icon" style="color: var(--accent-cyan); font-size: 10px; width: 12px; text-align: center;">${chevron}</div>
+                            </div>
+                        </div>
+                        <div class="m-meta">
+                            <div class="m-meta-item">
+                                <span class="m-meta-label">POST</span>
+                                <div>${postTimeHtmlMobile}</div>
+                            </div>
+                            <div class="m-meta-item">
+                                <span class="m-meta-label">MCAP</span>
+                                <span class="m-meta-value" style="color:var(--accent-green); font-size: 12px; margin-top: 2px;">${mcapFormatted}</span>
+                            </div>
+                            <div class="m-meta-item">
+                                <span class="m-meta-label">TIMER</span>
+                                ${info.isMonitoring
+                                    ? `<span class="m-meta-value yellow" style="margin-top: 2px;">${sec}s</span>`
+                                    : `<span class="m-meta-value" style="color:var(--text-muted); margin-top: 2px;">DONE</span>`}
+                            </div>
+                        </div>
+                        <div class="m-vol-grid" style="${gridStyle}">
+                            ${buildMPnlItem('10s', info.pnl.pnl_10s)}
+                            ${buildMPnlItem('30s', info.pnl.pnl_30s)}
+                            ${buildMPnlItem('1m',  info.pnl.pnl_1m)}
+                            ${buildMPnlItem('2m',  info.pnl.pnl_2m)}
+                            ${buildMPnlItem('3m',  info.pnl.pnl_3m)}
+                            ${buildMPnlItem('4m',  info.pnl.pnl_4m)}
+                            ${buildMPnlItem('5m',  info.pnl.pnl_5m)}
+                        </div>
+                    `;
+
+                    if (existing) {
+                        existing.className = `m-card${info.isMonitoring ? ' is-live' : ''}`;
+                        existing.innerHTML = cardInner;
+                    } else {
+                        existing = document.createElement('div');
+                        existing.setAttribute('data-ca', ca);
+                        existing.setAttribute('data-expanded', isExpanded); 
+                        existing.className = `m-card${info.isMonitoring ? ' is-live' : ''}`;
+                        existing.innerHTML = cardInner;
+                        feed.appendChild(existing);
+                    }
+                    
+                    if (feed.children[mIndex] !== existing) {
+                        feed.insertBefore(existing, feed.children[mIndex]);
+                    }
+                    mIndex++;
+                }
+            }
+            document.getElementById('last-update').textContent = 'UPDATE: ' + new Date().toLocaleTimeString('id-ID');
+        } catch (err) {
+            console.error('Gagal menarik data:', err);
+        }
+    }
+
+    let deferredPrompt;
+    const installModal = document.getElementById('install-modal');
+    const installBtn = document.getElementById('install-btn');
+    const iosInstruction = document.getElementById('ios-instruction');
+
+    function closeInstallModal() {
+        installModal.classList.remove('show');
+    }
+
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+    if (!isStandalone) {
+        if (isIOS) {
+            setTimeout(() => {
+                iosInstruction.style.display = 'block';
+                installModal.classList.add('show');
+            }, 3000);
+        } else {
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                installBtn.style.display = 'block';
+                setTimeout(() => {
+                    installModal.classList.add('show');
+                }, 3000);
+            });
+        }
+    }
+
+    installBtn.addEventListener('click', async () => {
+        if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            closeInstallModal();
+        }
+    });
+
+    setInterval(fetchLiveStatus, 1000);
+    fetchLiveStatus();
+</script>
+</body>
+</html>
